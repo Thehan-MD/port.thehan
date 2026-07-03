@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thehan Vindula — GFX Designer &amp; Programmer</title>
+<meta name="description" content="Thehan Vindula — GFX Designer &amp; Programmer based in Badulla, Sri Lanka. Logos, anime art, posters and thumbnails.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --bg: #0a0a0a;
+    --fg: #f3f2ee;
+    --muted: #8f8f89;
+    --border: rgba(243,242,238,0.14);
+    --border-strong: rgba(243,242,238,0.34);
+    --card-bg: #141414;
+    --card-fg: #efeeea;
+    --invert-filter: none;
+
+    --font-display: 'Anton', 'Archivo Black', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --container: 1180px;
+    --gutter: clamp(24px, 5vw, 64px);
+    --ease: cubic-bezier(.16,.84,.44,1);
+  }
+
+  html[data-theme="light"]{
+    --bg: #f7f6f2;
+    --fg: #0b0b0a;
+    --muted: #63625c;
+    --border: rgba(10,10,10,0.12);
+    --border-strong: rgba(10,10,10,0.3);
+    --card-bg: #141414;
+    --card-fg: #efeeea;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    transition:background .35s var(--ease), color .35s var(--ease);
+    overflow-x:hidden;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  img{ max-width:100%; display:block; }
+  ul{ list-style:none; }
+
+  .wrap{ max-width:var(--container); margin:0 auto; padding-left:var(--gutter); padding-right:var(--gutter); }
+
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:""; width:22px; height:1px; background:var(--border-strong); display:inline-block;
+  }
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--fg);
+    outline-offset:3px;
+  }
+
+  /* ============ LOADER ============ */
+  html.loading, html.loading body{ overflow:hidden; height:100%; }
+
+  .loader{
+    position:fixed; inset:0; z-index:9999;
+    background:var(--bg); color:var(--fg);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px;
+    transition:opacity .6s var(--ease), visibility .6s var(--ease);
+  }
+  .loader.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loader-label{ margin:0; }
+
+  .loader-scene{ position:relative; width:260px; height:34px; }
+  .loader-cat{ position:absolute; left:0; bottom:7px; transform:translateX(0); }
+  .loader-cat svg{ width:34px; height:22px; display:block; animation:catBob .32s ease-in-out infinite alternate; }
+
+  .cat-tail-wrap{ transform-origin:14px 22px; animation:tailSway .5s ease-in-out infinite alternate; }
+  .cat-leg{ transform-origin:top center; animation:legSwing .3s steps(2) infinite; }
+  .cat-leg-b{ animation-delay:.15s; }
+
+  @keyframes catBob{ from{ transform:translateY(0); } to{ transform:translateY(-2px); } }
+  @keyframes tailSway{ from{ transform:rotate(0deg); } to{ transform:rotate(-10deg); } }
+  @keyframes legSwing{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-2.2px); } }
+
+  .loader-track{ position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--border-strong); }
+  .loader-fill{ position:absolute; left:0; top:0; height:100%; width:0%; background:var(--fg); }
+
+  .loader-percent{ font-family:var(--font-mono); font-size:12px; letter-spacing:.1em; color:var(--muted); }
+
+  /* ============ HEADER ============ */
+  header.site-header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .header-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding-top:20px; padding-bottom:20px;
+  }
+  .logo{
+    font-family:var(--font-mono);
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+  .logo span{ color:var(--muted); }
+  nav.primary-nav{ display:flex; align-items:center; gap:clamp(18px,3vw,40px); }
+  nav.primary-nav a{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    position:relative;
+    padding-bottom:4px;
+  }
+  nav.primary-nav a::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:1px;
+    background:var(--fg); transform:scaleX(0); transform-origin:right;
+    transition:transform .3s var(--ease);
+  }
+  nav.primary-nav a:hover{ color:var(--fg); }
+  nav.primary-nav a:hover::after{ transform:scaleX(1); transform-origin:left; }
+
+  #theme-toggle{
+    width:38px; height:38px; border-radius:50%;
+    border:1px solid var(--border-strong);
+    background:transparent; color:var(--fg);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition:transform .4s var(--ease), background .3s var(--ease);
+  }
+  #theme-toggle:hover{ background:var(--border); transform:rotate(20deg); }
+  #theme-toggle svg{ width:17px; height:17px; }
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;
+    padding-top:calc(120px + var(--gutter));
+    padding-bottom:calc(64px + var(--gutter));
+    display:grid;
+    grid-template-columns:1.15fr .85fr;
+    gap:clamp(32px,5vw,60px);
+    align-items:center;
+    min-height:100svh;
+  }
+  .hero-text h1{
+    font-family:var(--font-display);
+    font-weight:400;
+    text-transform:uppercase;
+    font-size:clamp(38px, 6.6vw, 84px);
+    line-height:0.98;
+    letter-spacing:.005em;
+    margin-top:18px;
+    margin-bottom:22px;
+  }
+  .hero-text h1 .accent-line{ display:block; overflow:hidden; }
+  .hero-text h1 .accent-line span{
+    display:block;
+    transform:translateY(110%);
+    animation:riseUp .9s var(--ease) forwards;
+  }
+  .hero-text h1 .accent-line:nth-child(1) span{ animation-delay:.05s; }
+  .hero-text h1 .accent-line:nth-child(2) span{ animation-delay:.15s; }
+  .hero-text h1 .accent-line:nth-child(3) span{ animation-delay:.25s; }
+  .hero-text h1 .dim{ color:var(--muted); }
+
+  @keyframes riseUp{ to{ transform:translateY(0); } }
+
+  .hero-sub{
+    max-width:46ch;
+    color:var(--muted);
+    font-size:clamp(15px,1.6vw,18px);
+    margin-bottom:34px;
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:var(--font-mono);
+    font-size:13px; letter-spacing:.08em; text-transform:uppercase;
+    border:1px solid var(--fg);
+    padding:14px 26px;
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+  }
+  .btn::before{
+    content:""; position:absolute; inset:0; background:var(--fg);
+    transform:translateX(-101%); transition:transform .35s var(--ease); z-index:-1;
+  }
+  .btn:hover{ color:var(--bg); }
+  .btn:hover::before{ transform:translateX(0); }
+  .btn svg{ width:13px; height:13px; transition:transform .3s var(--ease); }
+  .btn:hover svg{ transform:translate(3px,-3px); }
+
+  /* ---- hero visual: print stack ---- */
+  .hero-visual{
+    position:relative;
+    height:clamp(320px, 40vw, 460px);
+  }
+  .print-card{
+    position:absolute;
+    width:58%;
+    aspect-ratio:3/4;
+    background:var(--card-bg);
+    border:1px solid rgba(243,242,238,0.16);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.55);
+    transition:transform .55s var(--ease), box-shadow .55s var(--ease);
+    overflow:hidden;
+  }
+  .print-card .pattern{ position:absolute; inset:0; opacity:.9; }
+  .print-label{
+    position:absolute; left:0; right:0; bottom:0;
+    padding:12px 14px;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--card-fg);
+    background:linear-gradient(to top, rgba(0,0,0,.75), transparent);
+  }
+  .card-1{ top:0; left:2%;  transform:rotate(-9deg) translate(0,0); z-index:1; }
+  .card-2{ top:6%; left:24%; transform:rotate(4deg) translate(0,0); z-index:2; }
+  .card-3{ top:16%; left:40%; transform:rotate(-3deg) translate(0,0); z-index:3; }
+
+  .hero-visual:hover .card-1{ transform:rotate(-16deg) translate(-14px,10px); }
+  .hero-visual:hover .card-2{ transform:rotate(9deg) translate(6px,-14px); }
+  .hero-visual:hover .card-3{ transform:rotate(-6deg) translate(20px,8px); }
+
+  .pattern-dots{ background-image:radial-gradient(rgba(243,242,238,.55) 1.4px, transparent 1.6px); background-size:9px 9px; }
+  .pattern-stripes{ background-image:repeating-linear-gradient(115deg, rgba(243,242,238,.5) 0 2px, transparent 2px 12px); }
+  .pattern-cross{ background-image:
+      repeating-linear-gradient(0deg, rgba(243,242,238,.35) 0 1px, transparent 1px 14px),
+      repeating-linear-gradient(90deg, rgba(243,242,238,.35) 0 1px, transparent 1px 14px); }
+
+  /* ============ SECTION HEAD ============ */
+  .section-head{ margin-bottom:clamp(30px,4vw,54px); }
+  .section-head h2{
+    font-family:var(--font-display);
+    font-weight:400;
+    text-transform:uppercase;
+    font-size:clamp(28px,4.4vw,52px);
+    margin-top:14px;
+  }
+
+  section{ padding-top:clamp(70px,9vw,120px); padding-bottom:clamp(70px,9vw,120px); border-top:1px solid var(--border); }
+
+  /* reveal on scroll */
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s var(--ease), transform .7s var(--ease); }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+
+  /* ============ WORK ============ */
+  .work-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:14px;
+  }
+  .work-item{
+    position:relative;
+    aspect-ratio:4/5;
+    background:var(--card-bg);
+    overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .work-item .pattern{ position:absolute; inset:0; transition:transform .6s var(--ease); }
+  .work-item:hover .pattern{ transform:scale(1.08); }
+  .work-item .tag{
+    position:absolute; top:12px; left:12px;
+    font-family:var(--font-mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--card-fg); opacity:.75;
+  }
+  .work-item .title{
+    position:absolute; left:12px; right:12px; bottom:12px;
+    color:var(--card-fg);
+    font-family:var(--font-body); font-weight:600; font-size:14.5px;
+    transform:translateY(10px); opacity:0;
+    transition:transform .35s var(--ease), opacity .35s var(--ease);
+  }
+  .work-item::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,.7), transparent 55%);
+    opacity:0; transition:opacity .35s var(--ease);
+  }
+  .work-item:hover::after, .work-item:hover .title{ opacity:1; }
+  .work-item:hover .title{ transform:translateY(0); }
+
+  .pattern-noise{ background:
+      radial-gradient(circle at 30% 30%, rgba(243,242,238,.45), transparent 45%),
+      radial-gradient(circle at 70% 65%, rgba(243,242,238,.3), transparent 50%),
+      radial-gradient(circle at 50% 90%, rgba(243,242,238,.25), transparent 45%); }
+  .pattern-grid{ background-image:
+      linear-gradient(rgba(243,242,238,.28) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(243,242,238,.28) 1px, transparent 1px);
+      background-size:16px 16px; }
+  .pattern-halftone{ background-image:radial-gradient(rgba(243,242,238,.6) 2px, transparent 2.4px); background-size:14px 14px; }
+  .pattern-diag{ background-image:repeating-linear-gradient(45deg, rgba(243,242,238,.45) 0 3px, transparent 3px 16px); }
+
+  /* ============ ABOUT ============ */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:clamp(40px,7vw,110px);
+    align-items:start;
+  }
+  .about-bio{ padding-top:4px; }
+  .about-bio .lede{
+    font-family:var(--font-display); font-weight:400; text-transform:uppercase;
+    font-size:clamp(24px,3.2vw,38px); line-height:1.18; letter-spacing:.005em;
+    margin-bottom:26px; max-width:19ch;
+  }
+  .about-bio p{ font-size:clamp(15px,1.5vw,17px); line-height:1.8; color:var(--muted); margin-bottom:18px; max-width:52ch; }
+  .about-bio p strong{ color:var(--fg); font-weight:600; }
+
+  .about-card-wrap{ width:280px; }
+
+  /* ---- ID card (print-registration motif) ---- */
+  .id-card{
+    position:relative;
+    border:1px solid var(--border-strong);
+    background:var(--card-bg);
+    color:var(--card-fg);
+    padding:20px;
+    transform:rotate(-2.5deg);
+    transition:transform .5s var(--ease), box-shadow .5s var(--ease);
+    box-shadow:0 24px 50px -24px rgba(0,0,0,.5);
+  }
+  .id-card:hover{ transform:rotate(0deg) translateY(-4px); }
+
+  .id-card .crop{ position:absolute; width:14px; height:14px; pointer-events:none; }
+  .id-card .crop::before, .id-card .crop::after{ content:""; position:absolute; background:rgba(239,238,234,.45); }
+  .id-card .crop::before{ width:100%; height:1px; top:50%; left:0; }
+  .id-card .crop::after{ width:1px; height:100%; left:50%; top:0; }
+  .crop-tl{ top:-7px; left:-7px; } .crop-tr{ top:-7px; right:-7px; }
+  .crop-bl{ bottom:-7px; left:-7px; } .crop-br{ bottom:-7px; right:-7px; }
+
+  .id-card .id-header{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:9.5px; letter-spacing:.12em; text-transform:uppercase;
+    color:rgba(239,238,234,.5); margin-bottom:14px;
+  }
+  .id-card .id-header .dot{ width:5px; height:5px; border-radius:50%; background:rgba(239,238,234,.6); }
+
+  .id-photo{
+    position:relative; aspect-ratio:1/1; overflow:hidden;
+    background:#0f0f0f; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .id-photo .pattern{ position:absolute; inset:0; opacity:.55; }
+  .id-photo .mono{
+    position:relative; font-family:var(--font-display); font-size:clamp(56px,9vw,72px);
+    letter-spacing:-2px; color:transparent; -webkit-text-stroke:1.3px var(--card-fg);
+  }
+
+  .id-field{ display:flex; justify-content:space-between; gap:14px; font-family:var(--font-mono); font-size:11px; padding:8px 0; border-bottom:1px dashed rgba(239,238,234,.16); }
+  .id-field:last-child{ border-bottom:none; }
+  .id-field .k{ color:rgba(239,238,234,.5); text-transform:uppercase; letter-spacing:.08em; white-space:nowrap; }
+  .id-field .v{ text-align:right; }
+
+  .stamps{ margin-top:24px; display:flex; gap:12px; flex-wrap:wrap; }
+  .stamp{
+    font-family:var(--font-mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+    border:1.5px solid var(--border-strong); border-radius:999px; padding:8px 15px 8px 12px;
+    display:inline-flex; align-items:center; gap:7px;
+    transform:rotate(-3deg);
+  }
+  .stamp:nth-child(2){ transform:rotate(2deg); }
+  .stamp::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--fg); flex:none; }
+
+  /* ============ CONTACT / FOOTER ============ */
+  footer.contact{ padding-bottom:60px; }
+  .contact-head h2{
+    font-family:var(--font-display); font-weight:400; text-transform:uppercase;
+    font-size:clamp(30px,6vw,72px); line-height:1; margin-top:14px; max-width:16ch;
+  }
+  .contact-note{ font-family:var(--font-mono); font-size:12.5px; color:var(--muted); margin-top:16px; }
+
+  .contact-grid{
+    margin-top:clamp(32px,5vw,56px);
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;
+  }
+  .contact-card{
+    position:relative; overflow:hidden; isolation:isolate;
+    border:1px solid var(--border); padding:26px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    min-height:150px;
+    transition:color .4s var(--ease), border-color .4s var(--ease);
+  }
+  .contact-card::before{
+    content:""; position:absolute; inset:0; background:var(--fg);
+    transform:translateY(102%); transition:transform .45s var(--ease); z-index:-1;
+  }
+  a.contact-card:hover{ color:var(--bg); border-color:var(--fg); }
+  a.contact-card:hover::before{ transform:translateY(0); }
+
+  .contact-card .card-top{ display:flex; justify-content:space-between; align-items:center; }
+  .contact-card .icon{ width:19px; height:19px; }
+  .contact-card .k{ font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  a.contact-card:hover .k{ color:var(--bg); opacity:.65; }
+  .contact-card .v{ font-size:clamp(17px,2.1vw,22px); font-weight:600; margin-top:16px; word-break:break-word; }
+  .contact-card .arrow{ font-family:var(--font-mono); font-size:15px; opacity:0; transform:translate(-6px,6px); transition:all .3s var(--ease); }
+  a.contact-card:hover .arrow{ opacity:1; transform:translate(0,0); }
+
+  .contact-card.wide{ grid-column:1 / -1; }
+  .contact-card.wide .card-top{ gap:12px; justify-content:flex-start; }
+  .dual{ display:flex; gap:34px; flex-wrap:wrap; margin-top:16px; }
+  .dual-item{ display:inline-flex; align-items:center; gap:9px; padding-bottom:3px; border-bottom:1px solid transparent; transition:border-color .3s var(--ease); }
+  .dual-item:hover{ border-color:currentColor; }
+  .dual-item .v{ margin-top:0; }
+  .dual-item .arrow{ opacity:.55; transform:none; font-size:13px; }
+  .dual-item:hover .arrow{ opacity:1; }
+
+  /* ---- WhatsApp reveal card ---- */
+  .wa-card{ padding:0; display:block; min-height:0; }
+  .wa-toggle{
+    all:unset; box-sizing:border-box; cursor:pointer;
+    display:flex; align-items:center; justify-content:space-between;
+    width:100%; padding:26px;
+    transition:background .3s var(--ease);
+  }
+  .wa-toggle:hover{ background:color-mix(in srgb, var(--fg) 6%, transparent); }
+  .wa-toggle-right{ display:flex; align-items:center; gap:9px; }
+  .wa-hint{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .chevron{ width:15px; height:15px; flex:none; transition:transform .4s var(--ease); }
+  .wa-panel-wrap.open .chevron{ transform:rotate(180deg); }
+
+  .wa-panel-wrap{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .45s var(--ease); }
+  .wa-panel-wrap.open{ grid-template-rows:1fr; }
+  .wa-panel{ overflow:hidden; }
+  .wa-panel-inner{
+    display:flex; flex-direction:column; gap:2px;
+    padding:2px 26px 24px; border-top:1px solid var(--border); margin:0 0 0 0; padding-top:18px;
+  }
+  .wa-line{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:11px 4px; border-bottom:1px dashed var(--border);
+    font-family:var(--font-mono); transition:padding-left .3s var(--ease), color .3s var(--ease);
+  }
+  .wa-line:last-child{ border-bottom:none; }
+  .wa-line:hover{ padding-left:10px; color:var(--fg); }
+  .wa-line .label{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .wa-line .num{ font-size:14.5px; font-weight:500; }
+  .wa-line .arrow{ font-size:13px; opacity:.6; transition:opacity .3s var(--ease); }
+  .wa-line:hover .arrow{ opacity:1; }
+
+  .footer-bottom{
+    margin-top:56px; padding-top:24px; border-top:1px solid var(--border);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    font-family:var(--font-mono); font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 900px){
+    .hero{ grid-template-columns:1fr; padding-top:calc(100px + var(--gutter)); }
+    .hero-visual{ height:320px; order:-1; }
+    .work-grid{ grid-template-columns:repeat(2,1fr); }
+    .about-grid{ grid-template-columns:1fr; }
+    .about-card-wrap{ margin:0 auto; }
+    .contact-grid{ grid-template-columns:1fr; }
+    .contact-card.wide{ grid-column:1; }
+    nav.primary-nav a:not(.icon-only){ display:none; }
+  }
+  @media (max-width: 560px){
+    .work-grid{ grid-template-columns:repeat(2,1fr); gap:8px; }
+    .contact-card .v{ font-size:16px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader" class="loader" role="status" aria-live="polite">
+  <p class="eyebrow loader-label" style="justify-content:center;">Loading portfolio</p>
+  <div class="loader-scene">
+    <div class="loader-cat" id="loader-cat">
+      <svg viewBox="0 0 64 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g class="cat-tail-wrap">
+          <path class="cat-tail" d="M14 22 C 4 20, 2 8, 12 4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <ellipse class="cat-body" cx="30" cy="24" rx="17" ry="9" fill="currentColor"/>
+        <circle class="cat-head" cx="49" cy="15" r="8" fill="currentColor"/>
+        <path class="cat-ear" d="M43 9 L45 1 L49 8 Z" fill="currentColor"/>
+        <path class="cat-ear" d="M52 8 L57 2 L56 10 Z" fill="currentColor"/>
+        <rect class="cat-leg" x="20" y="30" width="4" height="9" rx="1.5" fill="currentColor"/>
+        <rect class="cat-leg cat-leg-b" x="30" y="31" width="4" height="8" rx="1.5" fill="currentColor"/>
+        <rect class="cat-leg" x="38" y="30" width="4" height="9" rx="1.5" fill="currentColor"/>
+        <rect class="cat-leg cat-leg-b" x="45" y="31" width="4" height="8" rx="1.5" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="loader-track"><div class="loader-fill" id="loader-fill"></div></div>
+  </div>
+  <div class="loader-percent" id="loader-percent">0%</div>
+</div>
+
+<script>
+  (function(){
+    var loader = document.getElementById('loader');
+    var cat = document.getElementById('loader-cat');
+    var fill = document.getElementById('loader-fill');
+    var percentEl = document.getElementById('loader-percent');
+    var track = loader.querySelector('.loader-track');
+    document.documentElement.classList.add('loading');
+
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var duration = reduced ? 300 : (1800 + Math.random() * 500);
+    var start = null;
+
+    function tick(now){
+      if(start === null) start = now;
+      var elapsed = now - start;
+      var raw = Math.min(1, elapsed / duration);
+      var eased = 1 - Math.pow(1 - raw, 2);
+      var shown = Math.round(eased * 100);
+
+      fill.style.width = shown + '%';
+      percentEl.textContent = shown + '%';
+
+      var trackWidth = track.clientWidth;
+      var catWidth = cat.offsetWidth || 34;
+      var maxX = Math.max(trackWidth - catWidth, 0);
+      cat.style.transform = 'translateX(' + ((shown / 100) * maxX) + 'px)';
+
+      if(raw < 1){
+        requestAnimationFrame(tick);
+      } else {
+        setTimeout(finish, 280);
+      }
+    }
+
+    function finish(){
+      loader.classList.add('hide');
+      document.documentElement.classList.remove('loading');
+      setTimeout(function(){ if(loader.parentNode) loader.parentNode.removeChild(loader); }, 650);
+    }
+
+    requestAnimationFrame(tick);
+  })();
+</script>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="#top" class="logo">Thehan<span>·</span>Vindula</a>
+    <nav class="primary-nav">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <button id="theme-toggle" aria-pressed="false" aria-label="Switch to light mode">
+        <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.5A8.5 8.5 0 1 1 11.5 3 7 7 0 0 0 21 12.5Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero wrap">
+    <div class="hero-text">
+      <p class="eyebrow">GFX Designer — Programmer — Sri Lanka</p>
+      <h1>
+        <span class="accent-line"><span>Hi, I'm</span></span>
+        <span class="accent-line"><span>Thehan Vindula.</span></span>
+        <span class="accent-line"><span class="dim">I design striking visuals.</span></span>
+      </h1>
+      <p class="hero-sub">GFX designer &amp; programmer based in Sri Lanka. 3+ years turning creative ideas into functional digital art — logos, anime art, posters and thumbnails for creators and brands.</p>
+      <a href="#work" class="btn">View my work
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="print-card card-1">
+        <div class="pattern pattern-stripes"></div>
+        <div class="print-label">Poster — Neon Nights</div>
+      </div>
+      <div class="print-card card-2">
+        <div class="pattern pattern-dots"></div>
+        <div class="print-label">Thumbnail — Boss Battle</div>
+      </div>
+      <div class="print-card card-3">
+        <div class="pattern pattern-cross"></div>
+        <div class="print-label">Anime Art — Ronin</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORK ============ -->
+  <section id="work" class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Selected Work</p>
+      <h2>Logos, Anime Art, Posters &amp; Thumbnails</h2>
+    </div>
+
+    <div class="work-grid reveal">
+      <div class="work-item"><div class="pattern pattern-noise"></div><span class="tag">Logo</span><span class="title">Aether Studio — Wordmark</span></div>
+      <div class="work-item"><div class="pattern pattern-halftone"></div><span class="tag">Anime Art</span><span class="title">Wanderer — Character Key Art</span></div>
+      <div class="work-item"><div class="pattern pattern-diag"></div><span class="tag">Poster</span><span class="title">Static — Event Poster</span></div>
+      <div class="work-item"><div class="pattern pattern-grid"></div><span class="tag">Thumbnail</span><span class="title">Level Up — YouTube Thumbnail</span></div>
+      <div class="work-item"><div class="pattern pattern-halftone"></div><span class="tag">Logo</span><span class="title">Void Collective — Emblem</span></div>
+      <div class="work-item"><div class="pattern pattern-noise"></div><span class="tag">Poster</span><span class="title">Neon Nights — Gig Poster</span></div>
+      <div class="work-item"><div class="pattern pattern-diag"></div><span class="tag">Anime Art</span><span class="title">Ronin — Splash Illustration</span></div>
+      <div class="work-item"><div class="pattern pattern-grid"></div><span class="tag">Thumbnail</span><span class="title">Boss Battle — YouTube Thumbnail</span></div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about" class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">About</p>
+      <h2>Design meets code.</h2>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-bio reveal">
+        <p class="lede">Sixteen years old. Three-plus years of shipping design and code.</p>
+        <p>I'm a GFX designer and programmer living in <strong>Badulla, Sri Lanka</strong>. I bridge the gap between striking visual aesthetics and clean code — sketching a concept in the morning and shipping the file, or the feature, by night.</p>
+        <p>Proud active member of <strong>New Art</strong> and <strong>Dark Tech Zone</strong> — leading creative and technical collective communities in Sri Lanka.</p>
+      </div>
+
+      <div class="about-card-wrap reveal">
+        <div class="id-card">
+          <span class="crop crop-tl"></span><span class="crop crop-tr"></span>
+          <span class="crop crop-bl"></span><span class="crop crop-br"></span>
+
+          <div class="id-header"><span>Profile — 001</span><span class="dot"></span></div>
+
+          <div class="id-photo">
+            <div class="pattern pattern-halftone"></div>
+            <span class="mono">TV</span>
+          </div>
+
+          <div class="id-field"><span class="k">Name</span><span class="v">Thehan Vindula</span></div>
+          <div class="id-field"><span class="k">Age</span><span class="v">16</span></div>
+          <div class="id-field"><span class="k">Location</span><span class="v">Badulla, LK</span></div>
+          <div class="id-field"><span class="k">Focus</span><span class="v">GFX + Code</span></div>
+          <div class="id-field"><span class="k">Status</span><span class="v">Open to work</span></div>
+        </div>
+
+        <div class="stamps">
+          <span class="stamp">New Art</span>
+          <span class="stamp">Dark Tech Zone</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <footer id="contact" class="wrap contact">
+    <div class="contact-head reveal">
+      <p class="eyebrow">Get in touch</p>
+      <h2>Let's build something.</h2>
+      <p class="contact-note">Usually replies within a day — Colombo time (GMT+5:30).</p>
+    </div>
+
+    <div class="contact-grid reveal">
+      <a class="contact-card" href="mailto:thehanonline@gmail.com">
+        <div class="card-top">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg>
+          <span class="arrow">↗</span>
+        </div>
+        <div>
+          <span class="k">Email</span>
+          <div class="v">thehanonline@gmail.com</div>
+        </div>
+      </a>
+
+      <a class="contact-card" href="https://t.me/GodThehanInc" target="_blank" rel="noopener">
+        <div class="card-top">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
+          <span class="arrow">↗</span>
+        </div>
+        <div>
+          <span class="k">Telegram</span>
+          <div class="v">@GodThehanInc</div>
+        </div>
+      </a>
+
+      <div class="contact-card wide wa-card">
+        <button class="wa-toggle" aria-expanded="false" aria-controls="wa-panel" id="wa-toggle-btn">
+          <span class="card-top">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.35 0-2.62-.32-3.75-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+            <span class="k">WhatsApp</span>
+          </span>
+          <span class="wa-toggle-right">
+            <span class="wa-hint">Tap to reveal</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </button>
+        <div class="wa-panel-wrap" id="wa-panel">
+          <div class="wa-panel">
+            <div class="wa-panel-inner">
+              <a class="wa-line" href="https://wa.me/94725671018" target="_blank" rel="noopener">
+                <span class="label">Primary</span><span class="num">+94 72 567 1018</span><span class="arrow">↗</span>
+              </a>
+              <a class="wa-line" href="https://wa.me/94788455580" target="_blank" rel="noopener">
+                <span class="label">Secondary</span><span class="num">+94 78 845 5580</span><span class="arrow">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a class="contact-card wide" href="https://github.com/ThehanMD" target="_blank" rel="noopener">
+        <div class="card-top">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg>
+          <span class="arrow">↗</span>
+        </div>
+        <div>
+          <span class="k">GitHub</span>
+          <div class="v">github.com/ThehanMD</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="footer-bottom">
+      <span>Thehan Vindula © 2026</span>
+      <span>Designed &amp; built in Sri Lanka</span>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+  // ---- Theme toggle (in-memory, defaults to dark) ----
+  const root = document.documentElement;
+  const toggleBtn = document.getElementById('theme-toggle');
+  const moonPath = 'M21 12.5A8.5 8.5 0 1 1 11.5 3 7 7 0 0 0 21 12.5Z';
+  const sunPath = 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5 5 3.6 3.6M20.4 20.4 19 19M5 19l-1.4 1.4M20.4 3.6 19 5';
+  const iconEl = document.getElementById('icon-moon');
+
+  function applyTheme(theme){
+    root.setAttribute('data-theme', theme);
+    const isLight = theme === 'light';
+    toggleBtn.setAttribute('aria-pressed', String(isLight));
+    toggleBtn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    if(isLight){
+      iconEl.innerHTML = '<circle cx="12" cy="12" r="4.2"/><path d="' + sunPath + '" stroke-linecap="round"/>';
+    } else {
+      iconEl.innerHTML = '<path d="' + moonPath + '"/>';
+    }
+  }
+  applyTheme('dark');
+
+  toggleBtn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+  });
+
+  // ---- WhatsApp reveal toggle ----
+  const waBtn = document.getElementById('wa-toggle-btn');
+  const waPanel = document.getElementById('wa-panel');
+  const waHint = waBtn ? waBtn.querySelector('.wa-hint') : null;
+  if(waBtn && waPanel){
+    waBtn.addEventListener('click', () => {
+      const isOpen = waPanel.classList.toggle('open');
+      waBtn.setAttribute('aria-expanded', String(isOpen));
+      if(waHint) waHint.textContent = isOpen ? 'Tap to hide' : 'Tap to reveal';
+    });
+  }
+
+  // ---- Scroll reveal ----
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in-view'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ---- Subtle parallax on hero print stack ----
+  const heroVisual = document.querySelector('.hero-visual');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(heroVisual && !prefersReduced && window.matchMedia('(pointer:fine)').matches){
+    const cards = heroVisual.querySelectorAll('.print-card');
+    heroVisual.addEventListener('mousemove', (e) => {
+      const rect = heroVisual.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      cards.forEach((card, i) => {
+        const depth = (i + 1) * 6;
+        card.style.setProperty('--mx', (px * depth) + 'px');
+        card.style.setProperty('--my', (py * depth) + 'px');
+        card.style.transition = 'transform .15s linear';
+        card.style.transform += ` translate(var(--mx,0), var(--my,0))`;
+      });
+    });
+    heroVisual.addEventListener('mouseleave', () => {
+      cards.forEach(card => { card.style.transition = 'transform .55s cubic-bezier(.16,.84,.44,1)'; });
+    });
+  }
+</script>
+
+</body>
+</html>
